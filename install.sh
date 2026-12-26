@@ -1,6 +1,6 @@
 #!/bin/sh
 # iloaderJ installer for a-Shell / a-Shell mini
-# No exit, cd, heredoc, background shell job, or python3 -c.
+# No exit, cd, heredoc, or background shell job.
 
 printf '%s\n' "iloaderJ セットアップを開始します..."
 
