@@ -82,7 +82,7 @@ if [ "$ok" -eq 1 ]; then
     '' \
     'HOST = "127.0.0.1"' \
     'PORT = 8765' \
-    'WEB_DIR = Path(__file__).resolve().parent' \
+    'WEB_DIR = Path.home() / "Documents" / ".iloaderj"' \
     'URL = "http://127.0.0.1:8765/"' \
     '' \
     'class ReusableTCPServer(TCPServer):' \
@@ -104,10 +104,10 @@ if [ "$ok" -eq 1 ]; then
     '' \
     'try:' \
     '    time.sleep(0.2)' \
-    '    result = os.system(\'internalbrowser "http://127.0.0.1:8765/"\')' \
+    '    result = os.system("internalbrowser http://127.0.0.1:8765/")' \
     '    if result != 0:' \
     '        print(f"iloaderJ: internalbrowser が終了コード {result} を返しました。openurl を試します。", flush=True)' \
-    '        fallback_result = os.system(\'openurl "http://127.0.0.1:8765/"\')' \
+    '        fallback_result = os.system("openurl http://127.0.0.1:8765/")' \
     '        if fallback_result != 0:' \
     '            print(f"iloaderJ: openurl も終了コード {fallback_result} で失敗しました。Safariで {URL} を開いてください。", flush=True)' \
     '    while True:' \
