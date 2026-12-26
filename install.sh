@@ -69,34 +69,53 @@ if [ "$ok" -eq 1 ]; then
 fi
 
 if [ "$ok" -eq 1 ]; then
-  printf '%s\n' "[4/5] Python フォアグラウンドサーバーを生成しています..."
+  printf '%s\n' "[4/5] Python サーバースクリプトを生成しています..."
   if ! printf '%s\n' \
+    '#!/usr/bin/env python3' \
     'from functools import partial' \
     'from http.server import SimpleHTTPRequestHandler' \
     'from pathlib import Path' \
     'from socketserver import TCPServer' \
-    'import subprocess' \
+    'import os' \
+    'import threading' \
+    'import time' \
     '' \
     'HOST = "127.0.0.1"' \
     'PORT = 8765' \
     'WEB_DIR = Path(__file__).resolve().parent' \
+    'URL = "http://127.0.0.1:8765/"' \
     '' \
     'class ReusableTCPServer(TCPServer):' \
     '    allow_reuse_address = True' \
     '' \
     'handler = partial(SimpleHTTPRequestHandler, directory=str(WEB_DIR))' \
     'server = ReusableTCPServer((HOST, PORT), handler)' \
-    'print("iloaderJ: http://127.0.0.1:8765/ で待ち受けます", flush=True)' \
+    'print(f"iloaderJ: {URL} で待ち受けます", flush=True)' \
+    '' \
+    'def serve():' \
+    '    try:' \
+    '        server.serve_forever()' \
+    '    except BaseException as error:' \
+    '        print(f"iloaderJ: HTTPサーバーでエラーが発生しました: {error}", flush=True)' \
+    '        raise' \
+    '' \
+    'thread = threading.Thread(target=serve, daemon=True)' \
+    'thread.start()' \
+    '' \
     'try:' \
-    '    subprocess.Popen(["internalbrowser", "http://127.0.0.1:8765/"])' \
-    'except OSError as error:' \
-    '    print("iloaderJ: internalbrowser の起動に失敗しました: " + str(error), flush=True)' \
-    '    print("Safari で http://127.0.0.1:8765/ を開いてください", flush=True)' \
-    'try:' \
-    '    server.serve_forever()' \
+    '    time.sleep(0.2)' \
+    '    result = os.system(\'internalbrowser "http://127.0.0.1:8765/"\')' \
+    '    if result != 0:' \
+    '        print(f"iloaderJ: internalbrowser が終了コード {result} を返しました。openurl を試します。", flush=True)' \
+    '        fallback_result = os.system(\'openurl "http://127.0.0.1:8765/"\')' \
+    '        if fallback_result != 0:' \
+    '            print(f"iloaderJ: openurl も終了コード {fallback_result} で失敗しました。Safariで {URL} を開いてください。", flush=True)' \
+    '    while True:' \
+    '        time.sleep(1)' \
     'except KeyboardInterrupt:' \
     '    print("iloaderJ: サーバーを終了します", flush=True)' \
     'finally:' \
+    '    server.shutdown()' \
     '    server.server_close()' > "$SERVER_FILE"; then
     printf '%s\n' "エラー: server.py を作成できませんでした。"
     ok=0
@@ -104,14 +123,12 @@ if [ "$ok" -eq 1 ]; then
 fi
 
 if [ "$ok" -eq 1 ]; then
-  printf '%s\n' "[5/5] 2行の起動コマンドを作成しています..."
-  if ! printf '%s\n' \
-    '#!/bin/sh' \
-    'python3 "$HOME/Documents/.iloaderj/server.py"' > "$LAUNCHER"; then
-    printf '%s\n' "エラー: 起動コマンドを作成できませんでした。"
+  printf '%s\n' "[5/5] Python 起動ファイルを配置しています..."
+  if ! cp "$SERVER_FILE" "$LAUNCHER"; then
+    printf '%s\n' "エラー: Documents/bin/iloaderj を作成できませんでした。"
     ok=0
   elif ! chmod 755 "$LAUNCHER"; then
-    printf '%s\n' "エラー: 起動コマンドに実行権限を設定できませんでした。"
+    printf '%s\n' "エラー: 起動ファイルに実行権限を設定できませんでした。"
     ok=0
   fi
 fi
@@ -122,7 +139,7 @@ if [ "$ok" -eq 1 ]; then
   printf '%s\n' "Python サーバー: $SERVER_FILE"
   printf '%s\n' "起動コマンド: $LAUNCHER"
   printf '%s\n' "サーバー停止: a-Shell で Ctrl+C"
-  sh "$LAUNCHER"
+  python3 "$SERVER_FILE"
 else
   printf '%s\n' "セットアップ未完了です。上のエラーを確認してください。"
 fi
