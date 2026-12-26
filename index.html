@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040406"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>iloaderJ — Spatial App Launcher</title>
+<style>
+:root{color-scheme:dark;--accent:#00f0ff;--accent2:#0a84ff;--bg:#040406;--muted:#9ca9bb}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#10243b 0,#080b14 36%,#040406 75%);min-height:100svh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#1c9eb51c 1px,transparent 1px),linear-gradient(90deg,#1c9eb51c 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+main{width:min(760px,100%);margin:auto;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 38px);perspective:1200px}
+.hero{text-align:center;position:relative;padding:12px 0 28px;transform-style:preserve-3d}
+.orb{position:absolute;width:220px;height:220px;left:50%;top:-25px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#00eaff55, #176dff22 40%,transparent 70%);filter:blur(18px);animation:float 6s ease-in-out infinite;pointer-events:none}
+@keyframes float{50%{transform:translate(-50%,-18px) scale(1.13)}}
+.logo{position:relative;display:inline-flex;align-items:center;gap:12px;transform:translateZ(50px);animation:levitate 4s ease-in-out infinite}
+@keyframes levitate{50%{transform:translateY(-8px) translateZ(50px)}}
+.mark{width:54px;height:54px;border:1px solid #5eeeff88;border-radius:17px;background:linear-gradient(145deg,#ffffff24,#0a84ff22);box-shadow:inset 0 1px #ffffff55,0 0 25px #00eaff44,0 12px 35px #000;display:grid;place-items:center}
+.mark svg{width:34px;filter:drop-shadow(0 0 8px #00eaff)}
+.word{font-size:clamp(32px,8vw,48px);font-weight:850;letter-spacing:-2px;background:linear-gradient(110deg,#eaffff,#00f0ff 48%,#438bff);color:transparent;background-clip:text;text-shadow:0 0 30px #00cfff55}
+.eyebrow{margin:14px 0 0;color:#8fa8c4;font-size:11px;letter-spacing:.28em;text-transform:uppercase}
+h1{font-size:22px;margin:24px 0 8px;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 auto;max-width:460px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:28px 0 18px;transform-style:preserve-3d}
+.card{--tiltX:0deg;--tiltY:0deg;--glow:#00f0ff;position:relative;text-align:left;min-height:170px;padding:18px;border-radius:23px;border:1px solid #b5dfff30;background:linear-gradient(145deg,#ffffff16,#172235b8 48%,#08101d);box-shadow:inset 0 1px #ffffff32,inset 0 -1px #0009,0 18px 28px #0009,0 0 0 1px #ffffff08;transform:rotateX(var(--tiltX)) rotateY(var(--tiltY)) translateZ(0);transform-style:preserve-3d;transition:transform .18s ease, border-color .2s,box-shadow .2s;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card:before{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 38%,#ffffff22 48%,#8ff7ff12 51%,transparent 62%);transform:translateX(var(--shine,-45%)) rotate(12deg);transition:transform .35s;pointer-events:none}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 25px color-mix(in srgb,var(--glow) 14%,transparent);pointer-events:none}
+.card.selected{border-color:var(--glow);box-shadow:inset 0 1px #ffffff55,0 0 24px color-mix(in srgb,var(--glow) 25%,transparent),0 22px 35px #000b}
+.card:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.iconbox{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#ffffff20,#ffffff05);border:1px solid #ffffff26;display:grid;place-items:center;color:var(--glow);box-shadow:0 8px 20px #0008,inset 0 1px #ffffff33;transform:translateZ(28px)}
+.iconbox svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font-size:15px;line-height:1.35;margin:15px 0 6px;transform:translateZ(30px);position:relative}
+.card p{font-size:11px;line-height:1.5;color:#9eacc0;margin:0;transform:translateZ(18px);position:relative}
+.tag{position:absolute;right:14px;top:16px;font-size:9px;letter-spacing:.08em;color:var(--glow);border:1px solid color-mix(in srgb,var(--glow) 45%,transparent);padding:5px 7px;border-radius:99px;background:#07111caa;transform:translateZ(24px)}
+.actions{position:sticky;bottom:12px;z-index:4;padding-top:10px}
+.install{width:100%;height:58px;border:1px solid #75f7ff9c;border-radius:18px;color:#00121b;font-weight:850;font-size:15px;letter-spacing:.13em;background:linear-gradient(110deg,#9cffff,#00eaff 48%,#398bff);box-shadow:0 5px 0 #07506c,0 10px 30px #00cfff35,inset 0 1px #fff;transform:translateZ(24px);transition:transform .12s,box-shadow .12s;cursor:pointer}
+.install:active{transform:translateY(4px);box-shadow:0 1px 0 #07506c,0 5px 15px #00cfff30}
+.note{text-align:center;font-size:10px;color:#77869c;margin:14px 0}
+.sheet{position:fixed;inset:0;z-index:10;background:#0009;backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}.panel{width:min(760px,100%);max-height:82svh;overflow:auto;padding:22px 22px calc(env(safe-area-inset-bottom) + 24px);border:1px solid #8deaff55;border-bottom:0;border-radius:28px 28px 0 0;background:linear-gradient(160deg,#1b3049,#090e18 55%,#05070c);box-shadow:0 -25px 70px #00bfff22;transform:translateY(30px);animation:rise .3s ease forwards}
+@keyframes rise{to{transform:translateY(0)}}
+.handle{width:42px;height:4px;border-radius:9px;background:#ffffff55;margin:0 auto 18px}.panel h3{font-size:19px;margin:0 0 8px}.panel p{font-size:12px;line-height:1.65;color:#aab8ca}.close{float:right;background:#ffffff14;border:1px solid #ffffff24;color:white;border-radius:99px;padding:7px 12px}
+.status{padding:12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.asset{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff17;font-size:12px}.asset a,.copy{color:#9cfaff;text-decoration:none;border:1px solid #4dddea66;background:#0a2633;padding:8px 11px;border-radius:10px;white-space:nowrap}
+.secondary{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.copy{cursor:pointer;background:#10263a}
+@media(max-width:390px){main{padding-left:15px;padding-right:15px}.grid{gap:10px}.card{padding:14px;min-height:164px}.tag{right:9px;top:12px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="orb"></div><div class="logo"><div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 28 20 7l12 21M13 22h14M20 7v26" stroke="#8ffaff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="word">iloaderJ</div></div><div class="eyebrow">SPATIAL APP LAUNCHER</div><h1>Choose your sideload platform</h1><p class="sub">公式リリースを確認して、利用するアプリを選択。ダウンロード前に配布元とファイル名を確認できます。</p></header>
+<section class="grid" aria-label="アプリ選択">
+<button class="card selected" data-id="combo" style="--glow:#00f0ff" aria-pressed="true"><span class="tag">GUIDED SETUP</span><span class="iconbox"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="3"/><path d="M8 8h3M8 12h3M17 8h4v12h-8"/></svg></span><h2>LiveContainer + SideStore</h2><p>2つの公式プロジェクトを順番に確認するセットアップガイド。</p></button>
+<button class="card" data-id="live" style="--glow:#9c8cff" aria-pressed="false"><span class="tag">CONTAINER</span><span class="iconbox"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><h2>LiveContainer</h2><p>公式リリースの IPA アセットを探します。</p></button>
+<button class="card" data-id="side" style="--glow:#35e0a1" aria-pressed="false"><span class="tag">WIRELESS</span><span class="iconbox"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/></svg></span><h2>SideStore</h2><p>Wi-Fi 更新機能を備えた公式配布元を確認。</p></button>
+<button class="card" data-id="alt" style="--glow:#ffbd68" aria-pressed="false"><span class="tag">CLASSIC</span><span class="iconbox"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h8M8 17h5"/></svg></span><h2>AltStore</h2><p>AltStore の公式リリース情報を表示します。</p></button>
+</section>
+<div class="actions"><button class="install" id="install">INSTALL&nbsp; ↗</button><p class="note">公式 GitHub Releases のみを参照 · インストール前に内容を確認してください</p></div>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><section class="panel"><div class="handle"></div><button class="close" id="close">閉じる</button><h3 id="sheetTitle">Official release assets</h3><p id="description">GitHub 公式リリースから IPA を検索しています。</p><div class="status" id="status" role="status">準備中…</div><div id="assets"></div><div class="secondary"><button class="copy" id="pair">ペアリング案内をコピー</button><button class="copy" id="siboot">siboot 案内をコピー</button></div><p>注意：署名・更新の有効期間やインストール可能数は Apple および各アプリの仕様に従います。このランチャーは制限を回避しません。ダウンロードした IPA は端末側の対応ツールで、配布元と署名情報を確認してから扱ってください。</p></section></div>
+<script>
+(function(){
+const projects={
+ live:[{name:"LiveContainer",repo:"LiveContainer/LiveContainer"}],
+ side:[{name:"SideStore",repo:"SideStore/SideStore"}],
+ alt:[{name:"AltStore",repo:"altstoreio/AltStore"}],
+ combo:[{name:"LiveContainer",repo:"LiveContainer/LiveContainer"},{name:"SideStore",repo:"SideStore/SideStore"}]
+};
+let selected="combo";
+const cards=[...document.querySelectorAll(".card")],sheet=document.getElementById("sheet"),status=document.getElementById("status"),assets=document.getElementById("assets");
+cards.forEach(card=>{
+ card.addEventListener("click",()=>{selected=card.dataset.id;cards.forEach(c=>{const on=c===card;c.classList.toggle("selected",on);c.setAttribute("aria-pressed",String(on));});});
+ const tilt=e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty("--tiltX",(-y*9)+"deg");card.style.setProperty("--tiltY",(x*10)+"deg");card.style.setProperty("--shine",(x*70-25)+"%");};
+ card.addEventListener("pointermove",tilt);card.addEventListener("pointerleave",()=>{card.style.setProperty("--tiltX","0deg");card.style.setProperty("--tiltY","0deg");});
+});
+async function loadRelease(project){
+ const url="https://api.github.com/repos/"+project.repo+"/releases/latest";
+ const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"}});
+ if(!response.ok)throw new Error(project.repo+" — GitHub API HTTP "+response.status);
+ const release=await response.json(),files=(release.assets||[]).filter(a=>a.name.toLowerCase().endsWith(".ipa"));
+ return {project,release,files};
+}
+document.getElementById("install").addEventListener("click",async()=>{
+ sheet.classList.add("open");document.getElementById("sheetTitle").textContent=selected==="combo"?"LiveContainer + SideStore":"Official release assets";
+ document.getElementById("description").textContent="公式 GitHub Releases API を確認しています。表示されたファイル名と配布元を確認してからダウンロードしてください。";
+ status.textContent="GitHub Releases を照会中…";assets.replaceChildren();
+ for(const project of projects[selected]){
+  try{
+   const result=await loadRelease(project),heading=document.createElement("h4");heading.textContent=result.project.name+" — "+(result.release.tag_name||"Latest");assets.append(heading);
+   if(!result.files.length){const p=document.createElement("p");p.textContent="この最新リリースには .ipa アセットがありません。公式リリースページで確認してください。";assets.append(p);}
+   result.files.forEach(file=>{const row=document.createElement("div");row.className="asset";const label=document.createElement("span");label.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";const link=document.createElement("a");link.href=file.browser_download_url;link.textContent="IPA を開く";link.target="_blank";link.rel="noopener noreferrer";row.append(label,link);assets.append(row);});
+   const releaseLink=document.createElement("a");releaseLink.href=result.release.html_url;releaseLink.target="_blank";releaseLink.rel="noopener noreferrer";releaseLink.textContent="公式リリースページ";releaseLink.className="asset";assets.append(releaseLink);
+  }catch(error){const p=document.createElement("p");p.textContent=project.name+": "+error.message+"。公式リポジトリを直接確認してください。";assets.append(p);}
+ }
+ status.textContent="確認完了。IPA がある場合はファイル名・サイズ・公式配布元を確認してリンクを開いてください。自動インストールや署名は行いません。";
+});
+document.getElementById("close").addEventListener("click",()=>sheet.classList.remove("open"));
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.classList.remove("open");});
+document.getElementById("pair").addEventListener("click",()=>copy("iOS の Wi-Fi / ローカルネットワークペアリングは、使用する iOS バージョンと公式ツールの手順を確認してください。端末のパスコードや Apple Account 情報を第三者へ渡さないでください。"));
+document.getElementById("siboot").addEventListener("click",()=>copy("siboot を利用する場合は、配布元の公式リポジトリ・スクリプト内容・必要権限を確認してから実行してください。未確認の curl | sh は実行しないでください。"));
+function copy(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>status.textContent="案内をコピーしました。").catch(()=>status.textContent=value);}else status.textContent=value;}
+})();
+</script>
+</body></html>
